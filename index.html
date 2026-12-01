@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#075985" />
-<title>Chat com Matemática</title>
-<meta name="application-version" content="6.1" />
+<title>Chat com Matemática 6.2 • E2EE Beta</title>
+<meta name="application-version" content="6.2-e2ee-beta" />
 <link rel="manifest" href="manifest.webmanifest" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
@@ -712,4 +712,8 @@ let deferredInstall=null;window.addEventListener('beforeinstallprompt',e=>{e.pre
 refreshSession().catch(()=>{});
 try{render()}catch(err){console.error('Falha na inicialização do Chat com Matemática:',err);if(content)content.innerHTML='<section class="section"><h2>Não foi possível iniciar uma parte do aplicativo</h2><p>Use o botão Entrar normalmente. Se necessário, recarregue a página.</p></section>'}if(new URLSearchParams(location.search).get('qa')==='1')runQA();
 </script>
+
+<!-- CONFIG E2EE: preencher após publicar a API no Render. Não inserir service_role. -->
+<script>window.CHATMAT_E2EE_CONFIG={apiBase:'https://RENDER-SERVICE-URL-REQUIRED.onrender.com',supabaseUrl:'https://piagfpnjiwpngbikkkfp.supabase.co',supabaseAnonKey:'sb_publishable_G7GV4Yox1KkbjZtjnYxFAQ_kzo9V05a'};</script>
+<script type="module" src="./client/e2ee-client.js"></script>
 </body></html>
