@@ -2,14 +2,48 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import { createClient } from '@supabase/supabase-js';
+const SUPABASE_URL =
+  process.env.SUPABASE_URL ||
+  process.env.supabase_url;
 
-const required = ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','ALLOWED_ORIGIN'];
-for (const name of required) if (!process.env[name]) throw new Error(`Missing env: ${name}`);
-const supabase = createClient(process.env.SUPABASE_URL, process.env.SUPABASE_SERVICE_ROLE_KEY, { auth:{ persistSession:false, autoRefreshToken:false } });
+const SERVICE_ROLE_KEY =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ||
+  process.env.supabase_service_role_key;
+
+const ALLOWED_ORIGIN =
+  process.env.ALLOWED_ORIGIN ||
+  process.env.allowed_origin;
+
+const required = {
+  SUPABASE_URL,
+  SERVICE_ROLE_KEY,
+  ALLOWED_ORIGIN
+};
+
+for (const [name, value] of Object.entries(required)) {
+  if (!value) {
+    throw new Error(`Missing environment variable: ${name}`);
+  }
+}
+
+const supabase = createClient(
+  SUPABASE_URL,
+  SERVICE_ROLE_KEY,
+  {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false
+    }
+  }
+);
 const app = express();
 app.set('trust proxy', 1);
 app.use(helmet({ crossOriginResourcePolicy:{ policy:'cross-origin' } }));
-app.use(cors({ origin: process.env.ALLOWED_ORIGIN.split(',').map(x=>x.trim()), methods:['GET','POST','PUT','OPTIONS'], allowedHeaders:['Authorization','Content-Type'] }));
+app.use(cors({
+  origin: ALLOWED_ORIGIN.split(',').map(x => x.trim()),
+  methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
+  allowedHeaders: ['Authorization', 'Content-Type']
+}));
 app.use(express.json({ limit:'64kb' }));
 app.get('/health', (_req,res)=>res.json({ok:true,service:'chat-com-matematica-e2ee',version:'0.1.0-beta'}));
 
