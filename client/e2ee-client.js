@@ -51,14 +51,7 @@ function renderLogin(message=''){
    btn.disabled=true;
    $('#e2eeStatus').textContent='Redirecionando para o Google…';
    try{
-     const {error}=await sb.auth.signInWithOAuth({
-       provider:'google',
-       options:{
-         redirectTo:location.href,
-         queryParams:{prompt:'select_account'}
-       }
-     });
-     if(error)throw error;
+     await signInWithGoogle('messenger');
    }catch(e){
      $('#e2eeStatus').textContent=e.message;
      btn.disabled=false;
@@ -80,7 +73,7 @@ function renderLogin(message=''){
  };
 }
 async function renderApp(){showPanel();$('#e2eePanel').innerHTML=`<section class="section"><div class="sectionhead"><div><h2>🔐 Mensageiro privado E2EE</h2><p class="sub">Conta autenticada • texto cifrado no cliente • sem envio de texto aberto à API</p></div><button class="btn ghost" id="e2eeLogout">Sair</button></div><div class="grid2"><div class="callout"><h3>Contatos</h3><div id="e2eeContacts">Carregando…</div></div><div class="callout"><h3>Conversas</h3><div id="e2eeConversations">Carregando…</div></div></div><div id="e2eeChat" class="callout" style="margin-top:12px"><p>Selecione um contato para iniciar uma conversa.</p></div><p class="privacyMini">Fingerprint da chave: ${myProfile?.key_fingerprint||'—'} • Confira por canal independente antes de tratar a conversa como verificada.</p></section>`;
- $('#e2eeLogout').onclick=async()=>{await sb.auth.signOut();session=null;renderLogin('Você saiu.');};
+ $('#e2eeLogout').onclick=async()=>{try{await signOut();renderLogin('Você saiu.');}catch(e){renderLogin('Não foi possível encerrar a sessão: '+e.message);}};
  const contacts=await api('/api/e2ee/contacts');$('#e2eeContacts').innerHTML=contacts.contacts.map(c=>`<div style="display:flex;justify-content:space-between;gap:8px;margin:7px 0"><span>${escapeHtml(c.alias)}</span><button class="btn secondary" data-peer="${c.user_id}">Conversar</button></div>`).join('')||'<p>Sem contatos ativados.</p>';
  document.querySelectorAll('[data-peer]').forEach(b=>b.onclick=()=>startConversation(b.dataset.peer));await loadConversations();}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -90,6 +83,51 @@ async function openConversation(id,peerId){activeConversation=id;activePeer=peer
 async function refreshMessages(){if(!activeConversation)return;const d=await api(`/api/e2ee/messages/${activeConversation}`);const list=[];for(const m of d.messages){try{const env=m.sender_id===session.user.id?m.cipher_for_sender:m.cipher_for_recipient;list.push({id:m.id,own:m.sender_id===session.user.id,text:await decryptEnvelope(env),at:new Date(m.created_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});}catch{list.push({id:m.id,own:m.sender_id===session.user.id,text:'🔒 Não foi possível decifrar esta mensagem neste dispositivo.',at:''});}}
  const box=$('#e2eeMsgs');if(!box)return;box.innerHTML=list.map(m=>`<div class="post" style="margin:${m.own?'0 0 0 18%':'0 18% 0 0'};background:${m.own?'#eaf5ff':'#f4fbf6'}"><p>${escapeHtml(m.text)}</p><small>${m.own?'Você':'Contato'} ${m.at}</small></div>`).join('')||'<p>Envie a primeira mensagem cifrada.</p>';box.scrollTop=box.scrollHeight;}
 async function sendMessage(){const input=$('#e2eeText'),text=input.value.trim();if(!text||!activeConversation||!activePeer)return;const btn=$('#e2eeSend');btn.disabled=true;try{const contacts=await api('/api/e2ee/contacts');const peer=contacts.contacts.find(c=>c.user_id===activePeer);if(!peer)throw new Error('Chave pública do contato não encontrada.');const cipherForRecipient=await envelope(text,peer.public_key,activeConversation,session.user.id,activePeer);const cipherForSender=await envelope(text,myKeys.publicJwk,activeConversation,session.user.id,session.user.id);await api('/api/e2ee/messages',{method:'POST',body:JSON.stringify({conversationId:activeConversation,recipientId:activePeer,cipherForRecipient,cipherForSender})});input.value='';await refreshMessages();}catch(e){alert(e.message);}finally{btn.disabled=false;}}
-export async function open(){shell();if(!API||!cfg.supabaseUrl||!cfg.supabaseAnonKey){renderLogin('Configuração pendente: API Render, URL Supabase e chave publishable/anon.');return;}if(!sb)sb=createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});const {data}=await sb.auth.getSession();session=data.session;if(!session){renderLogin();return;}try{await ensureProfile();await renderApp();}catch(e){renderLogin(e.message);}}
-window.ChatMathE2EE={open};
+function getSupabaseClient(){
+ if(!cfg.supabaseUrl||!cfg.supabaseAnonKey)return null;
+ if(!sb)sb=createClient(cfg.supabaseUrl,cfg.supabaseAnonKey,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+ return sb;
+}
+async function getSessionInfo(){
+ const client=getSupabaseClient();
+ if(!client)return {session:null,user:null,configured:false};
+ const {data,error}=await client.auth.getSession();
+ if(error)throw error;
+ session=data.session||null;
+ return {session,user:session?.user||null,configured:true};
+}
+async function signInWithGoogle(returnTo='adult'){
+ const client=getSupabaseClient();
+ if(!client)throw new Error('Configuração Supabase incompleta.');
+ const redirect=new URL(location.href);
+ redirect.searchParams.set('auth_return',returnTo==='messenger'?'messenger':'adult');
+ const {error}=await client.auth.signInWithOAuth({
+   provider:'google',
+   options:{redirectTo:redirect.href,queryParams:{prompt:'select_account'}}
+ });
+ if(error)throw error;
+}
+async function signOut(){
+ const client=getSupabaseClient();
+ if(!client)return;
+ if(pollHandle)clearInterval(pollHandle);
+ pollHandle=null;activeConversation=null;activePeer=null;myProfile=null;myKeys=null;session=null;
+ const {error}=await client.auth.signOut();
+ if(error)throw error;
+}
+export async function open(){
+ shell();
+ if(!API||!cfg.supabaseUrl||!cfg.supabaseAnonKey){
+   renderLogin('Configuração pendente: API Render, URL Supabase e chave publishable/anon.');
+   return;
+ }
+ const info=await getSessionInfo();
+ session=info.session;
+ if(!session){renderLogin();return;}
+ try{await ensureProfile();await renderApp();}catch(e){renderLogin(e.message);}
+}
+window.ChatMathE2EE={open,getSessionInfo,signInWithGoogle,signOut};
+document.dispatchEvent(new Event('chatmath-e2ee-ready'));
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',shell);else shell();
+const authReturn=new URLSearchParams(location.search).get('auth_return');
+if(authReturn==='messenger')setTimeout(()=>open().catch(e=>console.error('E2EE open:',e)),120);
