@@ -6,6 +6,11 @@ const SUPABASE_URL =
   process.env.SUPABASE_URL ||
   process.env.supabase_url;
 
+const ALLOWED_EMAILS = (process.env.ALLOWED_EMAILS || '')
+  .split(',')
+  .map(email => email.trim().toLowerCase())
+  .filter(Boolean);
+
 const SERVICE_ROLE_KEY =
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
   process.env.supabase_service_role_key;
