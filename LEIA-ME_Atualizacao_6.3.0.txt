@@ -1,0 +1,16 @@
+Chat com Matemática — versão 6.3.0
+Data: 02/12/2026
+
+Correções desta atualização:
+- Atualiza versão visível e metadados para 6.3.0.
+- Preserva o destino do OAuth antes de remover o parâmetro da URL; após Google, a área de conta abre automaticamente.
+- O retorno do Google para o mensageiro abre automaticamente o painel E2EE.
+- O painel do mensageiro rola para a posição correta em telas móveis.
+- Mostra estado de conexão depois que a sessão e a API respondem.
+- Login do mensageiro utiliza apenas Google; remove login por e-mail/link mágico.
+- Apresenta mensagens de autenticação mais simples, sem expor detalhes internos.
+- A área Conta mantém o botão Sair e oferece acesso ao mensageiro mesmo quando a autorização adulta está pendente.
+- Atualiza a versão de cache PWA para evitar que o navegador mantenha a versão anterior.
+
+Arquivos alterados: index.html, client/e2ee-client.js, e2ee-client.js, sw.js.
+O backend Render e o schema Supabase não foram alterados.
