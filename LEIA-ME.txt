@@ -1,0 +1,37 @@
+CHAT COM MATEMÁTICA — VERSÃO 6.4.0
+Login Google simples • Mensageiro removido
+
+CONTEÚDO
+- index.html: aplicação principal com login Google via Supabase Auth.
+- manifest.webmanifest e ícones PNG: instalação PWA.
+- sw.js: cache atualizado para evitar carregar a versão antiga.
+- client/: diretório mantido para compatibilidade de estrutura.
+
+MUDANÇAS
+- Removido o painel/módulo do mensageiro E2EE e sua dependência do Render.
+- Removida a exigência de liberação manual de administrador para autenticar a conta Google.
+- Login e logout Google simplificados via Supabase Auth.
+- A conta autenticada é exibida como conectada; não há senha armazenada no aplicativo.
+- Cache PWA atualizado para 6.4.0.
+
+PUBLICAÇÃO NO GITHUB PAGES
+1. Faça backup da versão atual.
+2. Na raiz do repositório, substitua index.html, sw.js, manifest.webmanifest e os três ícones PNG.
+3. Mantenha o diretório client/ (incluído no pacote).
+4. Faça commit na branch publicada pelo GitHub Pages.
+5. Abra o site e faça uma atualização forçada/limpe os dados do site se o navegador mantiver cache antigo.
+
+CONFIGURAÇÃO OBRIGATÓRIA NO SUPABASE
+O provedor Google deve estar habilitado em Authentication > Sign In / Providers.
+Em Authentication > URL Configuration:
+- Site URL: URL principal do GitHub Pages.
+- Redirect URLs: adicione a URL exata do GitHub Pages, incluindo o caminho do projeto, por exemplo:
+  https://motoforce.github.io/Chat-com-Matematica/
+
+A chave publishable/anon incluída no HTML é uma chave pública de cliente. Nunca inclua SUPABASE_SERVICE_ROLE_KEY no HTML, JavaScript do navegador ou repositório.
+
+OBSERVAÇÕES DE ESCOPO
+- O mensageiro foi retirado do frontend; este pacote não precisa do backend E2EE no Render nem das tabelas e2ee_*.
+- O login Google autentica a identidade, mas não verifica idade nem substitui consentimento legal quando um serviço específico exigir isso.
+- Recursos de atendimento humano, agenda e Banco de Talentos que dependam de backend próprio continuam fora do escopo deste pacote; não são simulados como serviços ativos.
+- Não foi feito commit no GitHub nem teste OAuth real nesta sessão. Após configurar as URLs no Supabase, teste login e logout no endereço publicado.
