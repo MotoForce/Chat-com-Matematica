@@ -1,0 +1,1 @@
+// A autenticação Supabase Google está integrada diretamente no index.html nesta versão.\n
