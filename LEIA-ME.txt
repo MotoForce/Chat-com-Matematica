@@ -1,11 +1,19 @@
-CHAT COM MATEMÁTICA — VERSÃO 6.5.0
-Login Google simples • Lote 1 crítico aplicado sobre a 6.4.0 publicada
+CHAT COM MATEMÁTICA — VERSÃO 6.6.0
+Login Google simples • Lotes 1 e 2 aplicados sobre a 6.4.0 publicada
 
 CONTEÚDO
 - index.html: aplicação principal com login Google via Supabase Auth.
 - manifest.webmanifest e ícones PNG: instalação PWA.
-- sw.js: cache atualizado (6.5.0) para evitar carregar a versão antiga.
+- sw.js: cache atualizado (6.6.0) para evitar carregar a versão antiga.
 - client/: diretório mantido para compatibilidade de estrutura.
+
+MUDANÇAS DA 6.6.0 (Lote 2 pedagógico)
+- Banco de avaliação com 320 questões (40 por etapa; sessões de 10 que giram pelo banco).
+- Diagnóstico inicial: 16 questões (2 por etapa) com sugestão de ponto de partida salva no perfil.
+- Classificação do erro na avaliação (interpretação, procedimento, conceito, cálculo) com dica específica e perfil de erros.
+- Exercícios por ramo do mapa: cada ramo abre prática com ideia, exemplo, desafio e resposta.
+- Relatório de aprendizagem imprimível (progresso, competências, diagnóstico, erros, próximos passos).
+- Unidade temática BNCC exibida em cada mapa; amostra de revisão docente em amostra-revisao-docente.csv/.md (códigos de habilidade a preencher na revisão, sem atribuição automática).
 
 MUDANÇAS DA 6.5.0 (sobre a 6.4.0)
 - Avaliação alimenta o perfil: tentativas, acertos, pontos, sequência e competências entram no índice e no ranking.
@@ -31,4 +39,4 @@ CONFIGURAÇÃO NO SUPABASE (já existente)
 OBSERVAÇÕES DE ESCOPO
 - Login Google autentica identidade; não verifica idade nem substitui consentimento legal quando um serviço exigir.
 - Atendimento humano, agenda e Banco de Talentos dependem de backend próprio e continuam fora do escopo.
-- QA interno: abra o site com ?qa=1 (70 testes).
+- QA interno: abra o site com ?qa=1 (74 testes).
