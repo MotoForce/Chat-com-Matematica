@@ -1,5 +1,5 @@
 /* Chat com Matemática: PWA offline, versão de cache isolada do repositório */
-const CACHE_NAME = 'chat-matematica-pwa-shell-20261225-660';
+const CACHE_NAME = 'chat-matematica-pwa-shell-20261225-661';
 const SCOPE = self.registration.scope;
 const SHELL = [
   new URL('./', SCOPE).href,
@@ -27,7 +27,8 @@ self.addEventListener('fetch', event => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request).then(response => {
-        if (response.ok) {
+        const isShell = url.pathname === new URL('./', SCOPE).pathname || url.pathname.endsWith('/index.html');
+        if (response.ok && isShell) {
           const clone = response.clone();
           event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(
             new URL('./index.html', SCOPE).href, clone
