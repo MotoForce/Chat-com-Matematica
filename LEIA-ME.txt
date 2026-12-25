@@ -1,4 +1,4 @@
-CHAT COM MATEMÁTICA — VERSÃO 6.6.0
+CHAT COM MATEMÁTICA — VERSÃO 6.7.0
 Login Google simples • Lotes 1 e 2 aplicados sobre a 6.4.0 publicada
 
 CONTEÚDO
@@ -6,6 +6,10 @@ CONTEÚDO
 - manifest.webmanifest e ícones PNG: instalação PWA.
 - sw.js: cache atualizado (6.6.0) para evitar carregar a versão antiga.
 - client/: diretório mantido para compatibilidade de estrutura.
+
+MUDANÇAS DA 6.7.0 (seção RLM para concursos)
+- Nova trilha completa "RLM para Concursos" no menu, separada do estudo escolar: 12 mapas (proposições, tabela-verdade, equivalências, negação/quantificadores, argumentos, conjuntos, sequências, combinatória, probabilidade, porcentagem/juros, equações aplicadas, gráficos/tabelas), 240 questões estilo banca (20 por tema) com gabarito comentado, diagnóstico de 12 questões, simulado cronometrado de 20 com resultado por tema, desempenho salvo por perfil e atalho para Mentoria Extraordinária/Passe para o Concurso.
+- 6.6.1: mensageiro supervisionado integrado ao menu.
 
 MUDANÇAS DA 6.6.0 (Lote 2 pedagógico)
 - Banco de avaliação com 320 questões (40 por etapa; sessões de 10 que giram pelo banco).
@@ -39,4 +43,4 @@ CONFIGURAÇÃO NO SUPABASE (já existente)
 OBSERVAÇÕES DE ESCOPO
 - Login Google autentica identidade; não verifica idade nem substitui consentimento legal quando um serviço exigir.
 - Atendimento humano, agenda e Banco de Talentos dependem de backend próprio e continuam fora do escopo.
-- QA interno: abra o site com ?qa=1 (74 testes).
+- QA interno: abra o site com ?qa=1 (76 testes).
