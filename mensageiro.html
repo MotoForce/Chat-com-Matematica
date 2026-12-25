@@ -40,6 +40,13 @@ input,textarea{width:100%;box-sizing:border-box;border:1px solid #c9d4e6;border-
 <button id="sendBtn">Enviar</button>
 <p id="err" style="color:#b00020"></p>
 </div>
+<div class="card hidden" id="modCard" style="border-color:#e0a800">
+<h2>🛡️ Área do mediador</h2>
+<p>Visível só para a conta de moderação. Aqui ficam as mensagens denunciadas de <b>todas as salas</b>, para analisar e decidir: apagar a mensagem ou manter (retirar a denúncia).</p>
+<p><button id="modRefresh" class="ghost">Atualizar denúncias</button> <span id="modCount"></span></p>
+<div id="modList" style="display:flex;flex-direction:column;gap:8px"></div>
+<p id="modErr" style="color:#b00020"></p>
+</div>
 <p><a href="./">← Voltar ao Chat com Matemática</a></p>
 </main>
 <script type="module">
@@ -47,6 +54,8 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const supabase = createClient('https://piagfpnjiwpngbikkkfp.supabase.co', 'sb_publishable_DAQyCd78aYgbjJsXw3Q_Eg_PqwUKp3R');
 const $=s=>document.querySelector(s);
 let user=null, channel=null, room='piloto';
+const MODERATOR='onsite.limavirtual@gmail.com';
+const isMod=()=>!!user&&user.email===MODERATOR;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showErr(e){$('#err').textContent=e?('Erro: '+(e.message||e)):''}
 async function refreshAuth(){try{
@@ -57,6 +66,8 @@ async function refreshAuth(){try{
   $('#logoutBtn').classList.toggle('hidden',!user);
   $('#chatCard').classList.toggle('hidden',!user);
   if(user) join();
+  $('#modCard').classList.toggle('hidden',!isMod());
+  if(isMod()) loadModeration();
 }catch(e){$('#authStatus').textContent='Não foi possível verificar o login. Toque em Entrar com Google.';showErr(e)}}
 window.addEventListener('error',e=>{const s=$('#authStatus');if(s&&s.textContent.includes('Verificando'))s.textContent='Erro ao carregar o login: '+(e.message||'desconhecido')});
 $('#loginBtn').onclick=async()=>{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});if(error)showErr(error)};
@@ -67,7 +78,7 @@ function renderMsg(m){
   div.id='m-'+m.id;div.className='msg'+(user&&m.sender_id===user.id?' mine':'')+(m.flagged?' flagged':'');
   const when=new Date(m.created_at).toLocaleString('pt-BR');
   div.innerHTML='<small>'+esc(m.sender_email||'participante')+' • '+esc(when)+(m.flagged?' • ⚠️ denunciada':'')+'</small>'+esc(m.body)+
-   '<div class="acts"><button class="ghost" data-flag="'+m.id+'">Denunciar</button> '+(user&&m.sender_id===user.id?'<button class="ghost" data-del="'+m.id+'">Apagar</button>':'')+'</div>';
+   '<div class="acts"><button class="ghost" data-flag="'+m.id+'">Denunciar</button> '+((user&&m.sender_id===user.id)||isMod()?'<button class="ghost" data-del="'+m.id+'">Apagar</button>':'')+'</div>';
   $('#msgs').appendChild(div);$('#msgs').scrollTop=$('#msgs').scrollHeight;
   div.querySelector('[data-flag]').onclick=async()=>{const {error}=await supabase.from('ccm_messages').update({flagged:true}).eq('id',m.id);if(error)showErr(error);else{div.classList.add('flagged');showErr('');$('#err').style.color='#1a7a2e';$('#err').textContent='Denúncia registrada para a moderação.'}};
   const del=div.querySelector('[data-del]');if(del)del.onclick=async()=>{const {error}=await supabase.from('ccm_messages').delete().eq('id',m.id);if(error)showErr(error);else div.remove()};
@@ -87,6 +98,27 @@ $('#sendBtn').onclick=async()=>{
   const {error}=await supabase.from('ccm_messages').insert({room,sender_id:user.id,sender_email:user.email,body});
   if(error)showErr(error);else{$('#body').value='';showErr('')}
 };
+
+async function loadModeration(){
+  const list=$('#modList');$('#modErr').textContent='';
+  const {data,error}=await supabase.from('ccm_messages').select('*').eq('flagged',true).order('created_at',{ascending:false}).limit(100);
+  if(error){$('#modErr').textContent='Erro: '+error.message;return}
+  $('#modCount').textContent=data.length?data.length+' denúncia(s) aguardando análise':'Nenhuma denúncia aguardando. ✅';
+  list.innerHTML='';
+  data.forEach(m=>{
+    const div=document.createElement('div');div.className='msg flagged';
+    const when=new Date(m.created_at).toLocaleString('pt-BR');
+    div.innerHTML='<small>Sala <b>'+esc(m.room)+'</b> • '+esc(m.sender_email||'participante')+' • '+esc(when)+'</small>'+esc(m.body)+
+     '<div class="acts"><button class="ghost" data-mod-del>🗑️ Apagar mensagem</button> <button class="ghost" data-mod-keep>✅ Manter (retirar denúncia)</button></div>';
+    div.querySelector('[data-mod-del]').onclick=async()=>{const {error}=await supabase.from('ccm_messages').delete().eq('id',m.id);
+      if(error)$('#modErr').textContent='Erro: '+error.message;else{div.remove();const el=document.getElementById('m-'+m.id);if(el)el.remove();loadModeration()}};
+    div.querySelector('[data-mod-keep]').onclick=async()=>{const {error}=await supabase.from('ccm_messages').update({flagged:false}).eq('id',m.id);
+      if(error)$('#modErr').textContent='Erro: '+error.message;else{div.remove();const el=document.getElementById('m-'+m.id);if(el)el.classList.remove('flagged');loadModeration()}};
+    list.appendChild(div);
+  });
+}
+$('#modRefresh').onclick=loadModeration;
+
 supabase.auth.onAuthStateChange(()=>refreshAuth());
 refreshAuth();
 </script>
