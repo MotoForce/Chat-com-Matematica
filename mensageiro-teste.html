@@ -69,7 +69,7 @@ function renderMsg(m){
   div.innerHTML='<small>'+esc(m.sender_email||'participante')+' • '+esc(when)+(m.flagged?' • ⚠️ denunciada':'')+'</small>'+esc(m.body)+
    '<div class="acts"><button class="ghost" data-flag="'+m.id+'">Denunciar</button> '+(user&&m.sender_id===user.id?'<button class="ghost" data-del="'+m.id+'">Apagar</button>':'')+'</div>';
   $('#msgs').appendChild(div);$('#msgs').scrollTop=$('#msgs').scrollHeight;
-  div.querySelector('[data-flag]').onclick=async()=>{const {error}=await supabase.from('ccm_messages').update({flagged:true}).eq('id',m.id);if(error)showErr(error);else{div.classList.add('flagged');showErr('Denúncia registrada para a moderação.')}};
+  div.querySelector('[data-flag]').onclick=async()=>{const {error}=await supabase.from('ccm_messages').update({flagged:true}).eq('id',m.id);if(error)showErr(error);else{div.classList.add('flagged');showErr('');$('#err').style.color='#1a7a2e';$('#err').textContent='Denúncia registrada para a moderação.'}};
   const del=div.querySelector('[data-del]');if(del)del.onclick=async()=>{const {error}=await supabase.from('ccm_messages').delete().eq('id',m.id);if(error)showErr(error);else div.remove()};
 }
 async function join(){
