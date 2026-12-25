@@ -29,7 +29,7 @@ input,textarea{width:100%;box-sizing:border-box;border:1px solid #c9d4e6;border-
 <div class="card warn"><b>Ambiente de teste supervisionado.</b> Todas as mensagens ficam registradas e podem ser vistas e removidas pela moderação (professor/responsável). Não envie dados pessoais, senhas, endereço ou fotos. Piloto fechado: só contas convidadas devem usar.</div>
 <div class="card" id="authCard">
 <p id="authStatus">Verificando login…</p>
-<button id="loginBtn" class="hidden">Entrar com Google</button>
+<button id="loginBtn">Entrar com Google</button>
 <button id="logoutBtn" class="ghost hidden">Sair</button>
 </div>
 <div class="card hidden" id="chatCard">
@@ -49,15 +49,16 @@ const $=s=>document.querySelector(s);
 let user=null, channel=null, room='piloto';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function showErr(e){$('#err').textContent=e?('Erro: '+(e.message||e)):''}
-async function refreshAuth(){
-  const {data}=await supabase.auth.getSession();
+async function refreshAuth(){try{
+  const {data}=await Promise.race([supabase.auth.getSession(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo esgotado ao verificar login')),8000))]);
   user=data.session?data.session.user:null;
   $('#authStatus').textContent=user?('Conectado como '+user.email):'Você ainda não entrou.';
   $('#loginBtn').classList.toggle('hidden',!!user);
   $('#logoutBtn').classList.toggle('hidden',!user);
   $('#chatCard').classList.toggle('hidden',!user);
   if(user) join();
-}
+}catch(e){$('#authStatus').textContent='Não foi possível verificar o login. Toque em Entrar com Google.';showErr(e)}}
+window.addEventListener('error',e=>{const s=$('#authStatus');if(s&&s.textContent.includes('Verificando'))s.textContent='Erro ao carregar o login: '+(e.message||'desconhecido')});
 $('#loginBtn').onclick=async()=>{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});if(error)showErr(error)};
 $('#logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
 function renderMsg(m){
