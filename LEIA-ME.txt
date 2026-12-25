@@ -1,4 +1,4 @@
-CHAT COM MATEMÁTICA — VERSÃO 6.7.0
+CHAT COM MATEMÁTICA — VERSÃO 6.8.0
 Login Google simples • Lotes 1 e 2 aplicados sobre a 6.4.0 publicada
 
 CONTEÚDO
@@ -6,6 +6,11 @@ CONTEÚDO
 - manifest.webmanifest e ícones PNG: instalação PWA.
 - sw.js: cache atualizado (6.6.0) para evitar carregar a versão antiga.
 - client/: diretório mantido para compatibilidade de estrutura.
+
+MUDANÇAS DA 6.8.0 (banco ampliado com QA apurado)
+- Banco total de 2.240 questões: 1.280 escolares (160 por etapa) e 960 de Raciocínio Lógico para Concursos (80 por tema), todas com gabarito comentado.
+- QA apurado: contagens exatas, zero duplicidade de enunciado (inclusive cruzada), 4 opções distintas, distribuição de gabarito equilibrada, amostra recalculada, QA interno 76/76.
+- 6.7.1/6.7.2: nome completo no menu e Comunidade sem erro 404.
 
 MUDANÇAS DA 6.7.0 (seção RLM para concursos)
 - Nova trilha completa "RLM para Concursos" no menu, separada do estudo escolar: 12 mapas (proposições, tabela-verdade, equivalências, negação/quantificadores, argumentos, conjuntos, sequências, combinatória, probabilidade, porcentagem/juros, equações aplicadas, gráficos/tabelas), 240 questões estilo banca (20 por tema) com gabarito comentado, diagnóstico de 12 questões, simulado cronometrado de 20 com resultado por tema, desempenho salvo por perfil e atalho para Mentoria Extraordinária/Passe para o Concurso.
