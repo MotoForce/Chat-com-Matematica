@@ -1,5 +1,5 @@
 /* Chat com Matemática: PWA offline, versão de cache isolada do repositório */
-const CACHE_NAME = 'chat-matematica-pwa-shell-20261203-640';
+const CACHE_NAME = 'chat-matematica-pwa-shell-20261225-650';
 const SCOPE = self.registration.scope;
 const SHELL = [
   new URL('./', SCOPE).href,

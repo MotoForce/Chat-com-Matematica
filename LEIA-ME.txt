@@ -1,37 +1,34 @@
-CHAT COM MATEMÁTICA — VERSÃO 6.4.0
-Login Google simples • Mensageiro removido
+CHAT COM MATEMÁTICA — VERSÃO 6.5.0
+Login Google simples • Lote 1 crítico aplicado sobre a 6.4.0 publicada
 
 CONTEÚDO
 - index.html: aplicação principal com login Google via Supabase Auth.
 - manifest.webmanifest e ícones PNG: instalação PWA.
-- sw.js: cache atualizado para evitar carregar a versão antiga.
+- sw.js: cache atualizado (6.5.0) para evitar carregar a versão antiga.
 - client/: diretório mantido para compatibilidade de estrutura.
 
-MUDANÇAS
-- Removido o painel/módulo do mensageiro E2EE e sua dependência do Render.
-- Removida a exigência de liberação manual de administrador para autenticar a conta Google.
-- Login e logout Google simplificados via Supabase Auth.
-- A conta autenticada é exibida como conectada; não há senha armazenada no aplicativo.
-- Cache PWA atualizado para 6.4.0.
+MUDANÇAS DA 6.5.0 (sobre a 6.4.0)
+- Avaliação alimenta o perfil: tentativas, acertos, pontos, sequência e competências entram no índice e no ranking.
+- Progresso por perfil: conteúdos estudados, confiança, revisões e atividade não vazam entre perfis do mesmo aparelho; progresso antigo migra para o perfil ativo.
+- Consulta lexical online (Wiktionary) desligada por padrão; só liga se a pessoa ativar.
+- Backup exportável/importável do progresso na tela Minha conta.
+- Números honestos: 60 mapas-base autorais, 60 mil combinações de estudo, ranking de perfis deste aparelho, Mentor por regras pedagógicas sem IA generativa.
+- Acessibilidade e compartilhamento: descrição/OG, CSP compatível com Supabase/jsDelivr, rótulos em botões e campos, modal com foco e tecla Esc.
+- Login Google mantido; o progresso continua salvo no aparelho (backup para trocar de aparelho), sem sincronização automática.
 
 PUBLICAÇÃO NO GITHUB PAGES
 1. Faça backup da versão atual.
-2. Na raiz do repositório, substitua index.html, sw.js, manifest.webmanifest e os três ícones PNG.
-3. Mantenha o diretório client/ (incluído no pacote).
-4. Faça commit na branch publicada pelo GitHub Pages.
-5. Abra o site e faça uma atualização forçada/limpe os dados do site se o navegador mantiver cache antigo.
+2. Na raiz do repositório, substitua index.html, sw.js, manifest.webmanifest e LEIA-ME.txt. Os ícones não mudam.
+3. Mantenha o diretório client/.
+4. Faça commit na branch main.
+5. Abra o site e faça atualização forçada/limpe os dados do site se o navegador mantiver cache antigo.
 
-CONFIGURAÇÃO OBRIGATÓRIA NO SUPABASE
-O provedor Google deve estar habilitado em Authentication > Sign In / Providers.
-Em Authentication > URL Configuration:
-- Site URL: URL principal do GitHub Pages.
-- Redirect URLs: adicione a URL exata do GitHub Pages, incluindo o caminho do projeto, por exemplo:
-  https://motoforce.github.io/Chat-com-Matematica/
-
-A chave publishable/anon incluída no HTML é uma chave pública de cliente. Nunca inclua SUPABASE_SERVICE_ROLE_KEY no HTML, JavaScript do navegador ou repositório.
+CONFIGURAÇÃO NO SUPABASE (já existente)
+- Provedor Google habilitado em Authentication > Sign In / Providers.
+- Authentication > URL Configuration: Redirect URLs inclui https://motoforce.github.io/Chat-com-Matematica/
+- A chave publishable/anon no HTML é pública de cliente. Nunca inclua SUPABASE_SERVICE_ROLE_KEY no HTML ou no repositório.
 
 OBSERVAÇÕES DE ESCOPO
-- O mensageiro foi retirado do frontend; este pacote não precisa do backend E2EE no Render nem das tabelas e2ee_*.
-- O login Google autentica a identidade, mas não verifica idade nem substitui consentimento legal quando um serviço específico exigir isso.
-- Recursos de atendimento humano, agenda e Banco de Talentos que dependam de backend próprio continuam fora do escopo deste pacote; não são simulados como serviços ativos.
-- Não foi feito commit no GitHub nem teste OAuth real nesta sessão. Após configurar as URLs no Supabase, teste login e logout no endereço publicado.
+- Login Google autentica identidade; não verifica idade nem substitui consentimento legal quando um serviço exigir.
+- Atendimento humano, agenda e Banco de Talentos dependem de backend próprio e continuam fora do escopo.
+- QA interno: abra o site com ?qa=1 (70 testes).
