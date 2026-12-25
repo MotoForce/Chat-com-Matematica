@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Mensageiro supervisionado — piloto de teste • Chat com Matemática</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self' https://piagfpnjiwpngbikkkfp.supabase.co wss://piagfpnjiwpngbikkkfp.supabase.co; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'self'; form-action 'self'">
+<style>
+body{font-family:system-ui,sans-serif;margin:0;background:#f4f7fb;color:#17233b}
+main{max-width:720px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid #dbe4f0;border-radius:16px;padding:16px;margin:12px 0}
+.warn{background:#fff7e6;border-color:#f0d9a0}
+button{background:#2456c8;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-size:16px;cursor:pointer}
+button.ghost{background:#eef2fa;color:#2456c8}
+input,textarea{width:100%;box-sizing:border-box;border:1px solid #c9d4e6;border-radius:10px;padding:10px;font-size:16px}
+#msgs{display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto}
+.msg{background:#eef2fa;border-radius:12px;padding:8px 12px}
+.msg.mine{background:#dceaff;align-self:flex-end}
+.msg small{color:#5a6b87;display:block}
+.msg .acts button{padding:2px 8px;font-size:13px;margin-top:4px}
+.flagged{outline:2px solid #e0a800}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<h1>💬 Mensageiro supervisionado — piloto</h1>
+<div class="card warn"><b>Ambiente de teste supervisionado.</b> Todas as mensagens ficam registradas e podem ser vistas e removidas pela moderação (professor/responsável). Não envie dados pessoais, senhas, endereço ou fotos. Piloto fechado: só contas convidadas devem usar.</div>
+<div class="card" id="authCard">
+<p id="authStatus">Verificando login…</p>
+<button id="loginBtn">Entrar com Google</button>
+<button id="logoutBtn" class="ghost hidden">Sair</button>
+</div>
+<div class="card hidden" id="chatCard">
+<label>Sala do piloto <input id="room" value="piloto" maxlength="40"></label>
+<p><button id="joinBtn" class="ghost">Entrar na sala</button> <span id="connStatus"></span></p>
+<div id="msgs" aria-live="polite"></div>
+<p><textarea id="body" rows="2" maxlength="500" placeholder="Escreva sua dúvida de matemática (máx. 500 caracteres)"></textarea></p>
+<button id="sendBtn">Enviar</button>
+<p id="err" style="color:#b00020"></p>
+</div>
+<p><a href="./">← Voltar ao Chat com Matemática</a></p>
+</main>
+<script type="module">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.57.4/+esm';
+const supabase = createClient('https://piagfpnjiwpngbikkkfp.supabase.co', 'sb_publishable_DAQyCd78aYgbjJsXw3Q_Eg_PqwUKp3R');
+const $=s=>document.querySelector(s);
+let user=null, channel=null, room='piloto';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function showErr(e){$('#err').textContent=e?('Erro: '+(e.message||e)):''}
+async function refreshAuth(){try{
+  const {data}=await Promise.race([supabase.auth.getSession(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('tempo esgotado ao verificar login')),8000))]);
+  user=data.session?data.session.user:null;
+  $('#authStatus').textContent=user?('Conectado como '+user.email):'Você ainda não entrou.';
+  $('#loginBtn').classList.toggle('hidden',!!user);
+  $('#logoutBtn').classList.toggle('hidden',!user);
+  $('#chatCard').classList.toggle('hidden',!user);
+  if(user) join();
+}catch(e){$('#authStatus').textContent='Não foi possível verificar o login. Toque em Entrar com Google.';showErr(e)}}
+window.addEventListener('error',e=>{const s=$('#authStatus');if(s&&s.textContent.includes('Verificando'))s.textContent='Erro ao carregar o login: '+(e.message||'desconhecido')});
+$('#loginBtn').onclick=async()=>{const {error}=await supabase.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.href.split('#')[0]}});if(error)showErr(error)};
+$('#logoutBtn').onclick=async()=>{await supabase.auth.signOut();location.reload()};
+function renderMsg(m){
+  if(document.getElementById('m-'+m.id))return;
+  const div=document.createElement('div');
+  div.id='m-'+m.id;div.className='msg'+(user&&m.sender_id===user.id?' mine':'')+(m.flagged?' flagged':'');
+  const when=new Date(m.created_at).toLocaleString('pt-BR');
+  div.innerHTML='<small>'+esc(m.sender_email||'participante')+' • '+esc(when)+(m.flagged?' • ⚠️ denunciada':'')+'</small>'+esc(m.body)+
+   '<div class="acts"><button class="ghost" data-flag="'+m.id+'">Denunciar</button> '+(user&&m.sender_id===user.id?'<button class="ghost" data-del="'+m.id+'">Apagar</button>':'')+'</div>';
+  $('#msgs').appendChild(div);$('#msgs').scrollTop=$('#msgs').scrollHeight;
+  div.querySelector('[data-flag]').onclick=async()=>{const {error}=await supabase.from('ccm_messages').update({flagged:true}).eq('id',m.id);if(error)showErr(error);else{div.classList.add('flagged');showErr('Denúncia registrada para a moderação.')}};
+  const del=div.querySelector('[data-del]');if(del)del.onclick=async()=>{const {error}=await supabase.from('ccm_messages').delete().eq('id',m.id);if(error)showErr(error);else div.remove()};
+}
+async function join(){
+  room=($('#room').value||'piloto').trim().toLowerCase();
+  $('#msgs').innerHTML='';showErr('');
+  const {data,error}=await supabase.from('ccm_messages').select('*').eq('room',room).order('created_at',{ascending:true}).limit(50);
+  if(error){showErr(error);$('#connStatus').textContent='(a tabela do piloto ainda não foi criada?)';return}
+  data.forEach(renderMsg);
+  if(channel)await supabase.removeChannel(channel);
+  channel=supabase.channel('ccm-'+room).on('postgres_changes',{event:'INSERT',schema:'public',table:'ccm_messages',filter:'room=eq.'+room},p=>renderMsg(p.new)).subscribe(st=>{$('#connStatus').textContent='tempo real: '+st});
+}
+$('#joinBtn').onclick=join;
+$('#sendBtn').onclick=async()=>{
+  const body=$('#body').value.trim();if(!body||!user)return;
+  const {error}=await supabase.from('ccm_messages').insert({room,sender_id:user.id,sender_email:user.email,body});
+  if(error)showErr(error);else{$('#body').value='';showErr('')}
+};
+supabase.auth.onAuthStateChange(()=>refreshAuth());
+refreshAuth();
+</script>
+</body>
+</html>
